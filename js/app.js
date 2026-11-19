@@ -118,8 +118,10 @@ function renderLearn() {
 // ---------- practise ----------
 function startSession(words) {
   if (!words.length) return;
-  let pool = store.shuffle(words);
-  if (cfg.perGo > 0) pool = pool.slice(0, cfg.perGo);
+  // Least recently shown words first (random among equals), so every word gets a turn.
+  const shownAt = (w) => cfg.stats[w.listId]?.[w.w]?.shownAt || 0;
+  let pool = store.shuffle(words).sort((a, b) => shownAt(a) - shownAt(b));
+  if (cfg.perGo > 0) pool = store.shuffle(pool.slice(0, cfg.perGo));
   // `words` is the queue of goes; a word missed or peeked at goes back in a little later,
   // until it's spelled right first time. `byWord` tracks each word's goes.
   const byWord = new Map(pool.map((w) => [w.w, { w: w.w, first: null, goes: 0, done: false }]));
@@ -146,6 +148,7 @@ function setBubble(html, { good = false } = {}) {
 
 function presentWord() {
   Object.assign(session, { attempt: 1, unclear: 0, peeked: false, revealed: false, finished: false });
+  store.markShown(cfg, current().listId, current().w);
   pad.clear();
   $('reveal').classList.add('hidden');
   $('bubble-read').classList.add('hidden');
@@ -256,10 +259,11 @@ function wrong(read) {
   const w = current();
   boop();
   pad.dim();
-  // Only a letter or two out: go straight to the side-by-side comparison,
-  // unless a spelling-rule hint applies (those teach the week's pattern).
+  // First mistake: a spelling-rule hint comes with the side-by-side comparison;
+  // a letter or two out goes straight to the comparison; otherwise a hint first.
   const h = session.attempt === 1 ? hint(w.w, read) : null;
-  const close = h && !RULE_HINTS.has(h.rule) && letterErrors(w.w, read) <= 2;
+  const ruleHint = h && RULE_HINTS.has(h.rule);
+  const close = h && (ruleHint || letterErrors(w.w, read) <= 2);
   if (session.attempt === 1 && !close) {
     const lead = ['different', 'empty'].includes(h.rule) ? 'Good try!' : pick(['Ooh, nearly!', 'Good try!', 'So close!']);
     beeMood('oops', 'wiggle');
@@ -267,7 +271,8 @@ function wrong(read) {
     speech.say(lead, h.speak, 'Have another go!');
     session.attempt = 2;
   } else if (session.attempt <= 2) {
-    const lead = close ? 'So close! ' : '';
+    const lead = ruleHint ? `${h.html} ` : close ? 'So close! ' : '';
+    const leadSpoken = ruleHint ? `${h.speak} ` : lead;
     beeMood('think', 'wiggle');
     setBubble(`${lead}Let's look at it together. The <span style="color:var(--leaf)">green</span> letters are the ones to fix. Copy it carefully, then press Check!`);
     const r = $('reveal');
@@ -275,7 +280,7 @@ function wrong(read) {
     r.classList.remove('hidden');
     session.revealed = true;
     session.attempt = 3;
-    speech.say(`${lead}Let's look at it together. Copy it carefully, then press check.`);
+    speech.say(`${leadSpoken}Let's look at it together. Copy it carefully, then press check.`);
   } else {
     beeMood('smile');
     setBubble(`Good try! This one is tricky. We'll come back to <b>${esc(w.w)}</b> in a moment. 🌼`);

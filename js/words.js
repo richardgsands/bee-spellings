@@ -139,6 +139,29 @@ const y3Autumn2Week3 = [
   ['troubling', 'Something was troubling the sad dragon.'],
 ];
 
+const y3Autumn2Week4 = [
+  ['disappoint', 'I did not want to disappoint my teacher.'],
+  ['disgrace', 'Leaving litter in the park is a disgrace.'],
+  ['disguise', 'The spy wore a clever disguise.'],
+  ['dishearten', 'Do not let one mistake dishearten you.'],
+  ['dishonest', 'It is dishonest to tell lies.'],
+  ['disagree', 'We sometimes disagree about which game to play.'],
+  ['disobey', 'The puppy likes to disobey and run off.'],
+  ['dislike', 'I dislike cold, soggy chips.'],
+  ['disrespect', 'Talking while others speak shows disrespect.'],
+  ['misbehave', 'The monkeys misbehave at feeding time.'],
+  ['misunderstand', 'Please ask if you misunderstand the question.'],
+  ['misconduct', 'The player was sent off for misconduct.'],
+  ['misguided', 'The misguided bee flew into the window.'],
+  ['mislead', 'A wrong signpost can mislead travellers.'],
+  ['misunderstood', 'I misunderstood and went to the wrong room.'],
+  ['misdeed', 'The fox was sorry for his misdeed.'],
+  ['misuse', 'Do not misuse the scissors.'],
+  ['misfire', 'The water pistol began to misfire.'],
+  ['misspent', 'He wished he had not misspent his pocket money.'],
+  ['misplace', 'I often misplace my pencil case.'],
+];
+
 const builtInLists = () => [
   {
     id: 'y3-autumn1-week4',
@@ -176,13 +199,19 @@ const builtInLists = () => [
     note: 'The letters ou making a short u sound: young, touch, double, country.',
     words: y3Autumn2Week3.map(([w, sentence]) => ({ w, sentence })),
   },
+  {
+    id: 'y3-autumn2-week4',
+    name: 'Y3 Autumn 2 – Week 4',
+    note: 'Adding the prefixes dis- and mis-. Just add the prefix to the front: the rest of the word doesn\'t change (dis + appoint = disappoint, mis + spent = misspent).',
+    words: y3Autumn2Week4.map(([w, sentence]) => ({ w, sentence })),
+  },
 ];
 
 export function defaultConfig() {
   return {
     version: 1,
-    selectedListIds: ['y3-autumn2-week3'], // the list being practised (one at a time)
-    activeListId: 'y3-autumn2-week3', // the list open for editing in Grown-ups
+    selectedListIds: ['y3-autumn2-week4'], // the list being practised (one at a time)
+    activeListId: 'y3-autumn2-week4', // the list open for editing in Grown-ups
     perGo: 10,
     fingerMode: 'auto',
     readSentence: true,
@@ -256,6 +285,13 @@ export function record(cfg, listId, word, score, firstGo = true) {
   if (score === 2) w.firstRight = (w.firstRight || 0) + 1;
   if (firstGo) w.last = score;
   w.best = Math.max(w.best, score);
+}
+
+// When each word was last given to practise, so new goes start with the ones shown longest ago.
+export function markShown(cfg, listId, word) {
+  const s = (cfg.stats[listId] ||= {});
+  (s[word] ||= { seen: 0, best: 0, last: 0 }).shownAt = Date.now();
+  save(cfg);
 }
 
 // Keep the selection pointing at one list that exists (one set of words at a time).

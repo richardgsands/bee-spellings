@@ -85,6 +85,16 @@ test('autumn 2 week 3: ou making a short u sound', () => {
   assert.notEqual(rule('touch', 'touck'), 'ou-for-u'); // the ou is right
 });
 
+test('autumn 2 week 4: prefixes dis- and mis-', () => {
+  assert.equal(rule('disappoint', 'dissappoint'), 'prefix');
+  assert.equal(rule('misspent', 'mispent'), 'prefix');
+  assert.equal(rule('misshape', 'mishape'), 'prefix');
+  assert.equal(rule('dishonest', 'mishonest'), 'prefix');
+  assert.match(hint('disagree', 'dissagree').speak, /no more, no fewer/);
+  assert.notEqual(rule('dislike', 'dislik'), 'prefix'); // the prefix is fine
+  assert.match(hint('misguided', 'misguidded').speak, /Long vowel/);
+});
+
 test('word already ends in e', () => {
   assert.equal(rule('nicer', 'niceer'), 'drop-e');
   assert.equal(rule('nicest', 'niceest'), 'drop-e');
@@ -111,6 +121,7 @@ test('hints never reveal the whole word', () => {
     'accident', 'answer', 'believe', 'breathe', 'business', 'house', 'glass', 'letter', 'skipped', 'friday', 'sunday', 'january', 'february',
     'typical', 'egypt', 'bicycle', 'cymbals', 'cylinder', 'gymnast', 'gymnastics', 'oxygen', 'crypt', 'lyrics', 'lynx', 'flies', 'copy', 'copier', 'happiest', 'nicest', 'tries', 'copying', 'happy', 'nice', 'pat',
     'young', 'touch', 'double', 'trouble', 'country', 'courage', 'encourage', 'colour', 'couple', 'southern', 'cousins', 'nourish', 'countries', 'rough', 'cousin', 'doubling', 'touched', 'youngster', 'troubling',
+    'disappoint', 'disgrace', 'disguise', 'dishearten', 'dishonest', 'disagree', 'disobey', 'dislike', 'disrespect', 'misbehave', 'misunderstand', 'misconduct', 'misguided', 'mislead', 'misunderstood', 'misdeed', 'misuse', 'misfire', 'misspent', 'misplace',
     'replies', 'copied', 'happier', 'nicer', 'patted', 'patting', 'walked', 'kinder', 'walk', 'kind'];
   const misspell = (w) => w.slice(0, -1);
   for (const w of words) {

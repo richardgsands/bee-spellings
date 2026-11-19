@@ -80,7 +80,7 @@ export function marks(target, read) {
 }
 
 // Hints that teach a spelling rule (rather than just pointing at a letter).
-export const RULE_HINTS = new Set(['y-to-i', 'keep-y-ing', 'double', 'no-double', 'drop-e-ing', 'drop-e', 'y-for-i', 'ou-for-u', 'extra-double']);
+export const RULE_HINTS = new Set(['y-to-i', 'keep-y-ing', 'double', 'no-double', 'drop-e-ing', 'drop-e', 'y-for-i', 'ou-for-u', 'prefix', 'extra-double']);
 
 const b = (s) => `<b>${s}</b>`;
 const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/-(\w+)/g, ' $1');
@@ -129,7 +129,7 @@ export function hint(target, read) {
   // or the vowel sound is long (read -> reading, write -> writer)
   m = t.match(/^(.*[aeiou])([bdgkmnprt])(ed|ing|er|en|ation)$/);
   if (m && r.startsWith(m[1] + m[2] + m[2])) {
-    if (syllables(m[1]) > 1) {
+    if (syllables(m[1]) > 1 && !/[aeiou]{2}$/.test(m[1])) {
       return out('no-double', `The end of this word isn't stressed – say it out loud! So don't double the last letter.`);
     }
     return out('no-double', `Long vowel sound, so you only need one ${b(m[2])}.`);
@@ -153,6 +153,16 @@ export function hint(target, read) {
   // y making a short i sound inside a word (gym, myth, crystal), written as i
   if (errs.some((o) => o.op === 'sub' && o.t === 'y' && o.r === 'i' && o.ti < t.length - 1)) {
     return out('y-for-i', `In this word the short ${b('i')} sound is spelt with a ${b('y')}!`);
+  }
+
+  // prefixes dis- and mis-: just add them, keeping every letter of the word (disappoint, misspent)
+  m = t.match(/^(dis|mis)(..+)$/);
+  if (m) {
+    const other = m[1] === 'dis' ? 'mis' : 'dis';
+    if (r.startsWith(other)) return out('prefix', `Listen carefully to the start: is it ${b(m[1] + '-')} or ${b(other + '-')}?`);
+    if (errs.some((o) => o.ti >= 2 && o.ti <= 3 && (o.t === 's' || o.r === 's'))) {
+      return out('prefix', `Just add ${b(m[1] + '-')} to the front. Keep every letter of both parts – no more, no fewer!`);
+    }
   }
 
   // ou making a short u sound (young, touch, double, country), written without the ou

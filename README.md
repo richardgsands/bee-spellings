@@ -7,8 +7,9 @@ Bumble the bee reads each word aloud. The child writes the word on the lined pad
 - **Hear it**: read the word (and an example sentence) again.
 - **Peek**: show the word for 3 seconds (the child earns half a honey jar instead of a whole one).
 - **Check**: the handwriting is read and compared with the word.
-  1. First mistake: a hint that doesn't give the answer away. If only a letter or two is wrong and no spelling rule applies, Bumble skips the hint and goes straight to step 2. Hints know the spelling rules: y → i before -es/-ed/-er/-est, keep the y before -ing, y spelling a short i sound (gym), ou spelling a short u sound (touch), doubling after a short vowel or a stressed ending (and not doubling otherwise), and dropping or not repeating a final e.
-  2. Second mistake: Bumble shows what it read next to the real word with the letters to fix highlighted, and the child copies it.
+  1. First mistake: if a spelling rule applies, Bumble gives the rule hint together with the side-by-side comparison from step 2. If only a letter or two is wrong, it goes straight to the comparison. Otherwise it gives a hint that doesn't give the answer away. Hints know the spelling rules: y → i before -es/-ed/-er/-est, keep the y before -ing, y spelling a short i sound (gym), ou spelling a short u sound (touch), adding dis- and mis- without changing the word, doubling after a short vowel or a stressed ending (and not doubling otherwise), and dropping or not repeating a final e.
+  2. Second mistake (if not already shown): Bumble shows what it read next to the real word with the letters to fix highlighted, and the child copies it.
+- **Every word gets a turn**: each go starts with the words shown longest ago (remembered on the device), so all the words in a list come up before any repeat.
 - **Try again**: a word that was missed or peeked at comes back after one other word, until it's spelled right first time without peeking.
 - **Tricky words**: practise again the words that weren't right first time last go.
 - **My words**: on the home screen, choose which week's list to practise.
@@ -95,6 +96,7 @@ Built-in word lists (choose one on the home screen, newest first):
 - **Y3 Autumn 1, Week 7:** revision of earlier weeks plus tricky words (answer, believe, business, February).
 - **Y3 Autumn 2, Week 2:** tricky words to learn by heart (consider, eighth, favourite, February).
 - **Y3 Autumn 2, Week 3:** ou making a short u sound (young, touch, double, country).
+- **Y3 Autumn 2, Week 4:** the prefixes dis- and mis- (disappoint, misspent).
 
 New built-in lists are added to existing devices automatically, without touching their own lists.
 
