@@ -162,6 +162,29 @@ const y3Autumn2Week4 = [
   ['misplace', 'I often misplace my pencil case.'],
 ];
 
+const y3Autumn2Week5 = [
+  ['redo', 'I had to redo my sum because it was wrong.'],
+  ['reappear', 'The sun will reappear after the rain.'],
+  ['reassure', 'Mum gave me a hug to reassure me.'],
+  ['return', 'Please return your library book on time.'],
+  ['telescope', 'We looked at the moon through a telescope.'],
+  ['rearrange', 'Let us rearrange the chairs into a circle.'],
+  ['refresh', 'A cold drink will refresh you after the race.'],
+  ['redecorate', 'We are going to redecorate my bedroom.'],
+  ['recount', 'Can you recount what happened on the trip?'],
+  ['telesales', 'My uncle works in telesales, selling things on the phone.'],
+  ['reassess', 'The teacher will reassess our reading next term.'],
+  ['subheading', 'Write a subheading above each paragraph.'],
+  ['submarine', 'The submarine dived deep under the sea.'],
+  ['subdivide', 'We can subdivide the class into small groups.'],
+  ['telegraph', 'Long ago, people sent messages by telegraph.'],
+  ['submerge', 'Hippos submerge themselves in the river to keep cool.'],
+  ['subject', 'Science is my favourite subject.'],
+  ['telepathy', 'I wish I had telepathy so I could read minds.'],
+  ['teletext', 'Grandad used to read the news on teletext.'],
+  ['television', 'We watched a film on the television.'],
+];
+
 const builtInLists = () => [
   {
     id: 'y3-autumn1-week4',
@@ -205,13 +228,19 @@ const builtInLists = () => [
     note: 'Adding the prefixes dis- and mis-. Just add the prefix to the front: the rest of the word doesn\'t change (dis + appoint = disappoint, mis + spent = misspent).',
     words: y3Autumn2Week4.map(([w, sentence]) => ({ w, sentence })),
   },
+  {
+    id: 'y3-autumn2-week5',
+    name: 'Y3 Autumn 2 – Week 5',
+    note: 'The prefixes re- (again or back), sub- (under) and tele- (far away). Add the prefix to the front: the rest of the word doesn\'t change (re + appear = reappear, tele + scope = telescope).',
+    words: y3Autumn2Week5.map(([w, sentence]) => ({ w, sentence })),
+  },
 ];
 
 export function defaultConfig() {
   return {
     version: 1,
-    selectedListIds: ['y3-autumn2-week4'], // the list being practised (one at a time)
-    activeListId: 'y3-autumn2-week4', // the list open for editing in Grown-ups
+    selectedListIds: ['y3-autumn2-week5'], // the list being practised (one at a time)
+    activeListId: 'y3-autumn2-week5', // the list open for editing in Grown-ups
     perGo: 10,
     fingerMode: 'auto',
     readSentence: true,

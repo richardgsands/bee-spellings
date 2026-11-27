@@ -95,6 +95,16 @@ test('autumn 2 week 4: prefixes dis- and mis-', () => {
   assert.match(hint('misguided', 'misguidded').speak, /Long vowel/);
 });
 
+test('autumn 2 week 5: prefixes sub- and tele-', () => {
+  assert.equal(rule('telescope', 'telscope'), 'prefix');
+  assert.equal(rule('telescope', 'tellescope'), 'extra-double');
+  assert.equal(rule('submarine', 'summarine'), 'prefix');
+  assert.equal(rule('television', 'telivision'), 'prefix');
+  assert.equal(rule('dishonest', 'disonest'), 'prefix');
+  assert.notEqual(rule('telegraph', 'telegraf'), 'prefix'); // the join is fine
+  assert.notEqual(rule('replies', 'repplies'), 'prefix'); // re- words in other weeks aren't affected
+});
+
 test('word already ends in e', () => {
   assert.equal(rule('nicer', 'niceer'), 'drop-e');
   assert.equal(rule('nicest', 'niceest'), 'drop-e');
@@ -122,6 +132,7 @@ test('hints never reveal the whole word', () => {
     'typical', 'egypt', 'bicycle', 'cymbals', 'cylinder', 'gymnast', 'gymnastics', 'oxygen', 'crypt', 'lyrics', 'lynx', 'flies', 'copy', 'copier', 'happiest', 'nicest', 'tries', 'copying', 'happy', 'nice', 'pat',
     'young', 'touch', 'double', 'trouble', 'country', 'courage', 'encourage', 'colour', 'couple', 'southern', 'cousins', 'nourish', 'countries', 'rough', 'cousin', 'doubling', 'touched', 'youngster', 'troubling',
     'disappoint', 'disgrace', 'disguise', 'dishearten', 'dishonest', 'disagree', 'disobey', 'dislike', 'disrespect', 'misbehave', 'misunderstand', 'misconduct', 'misguided', 'mislead', 'misunderstood', 'misdeed', 'misuse', 'misfire', 'misspent', 'misplace',
+    'redo', 'reappear', 'reassure', 'return', 'telescope', 'rearrange', 'refresh', 'redecorate', 'recount', 'telesales', 'reassess', 'subheading', 'submarine', 'subdivide', 'telegraph', 'submerge', 'subject', 'telepathy', 'teletext', 'television',
     'replies', 'copied', 'happier', 'nicer', 'patted', 'patting', 'walked', 'kinder', 'walk', 'kind'];
   const misspell = (w) => w.slice(0, -1);
   for (const w of words) {

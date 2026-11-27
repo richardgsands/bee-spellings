@@ -125,11 +125,11 @@ function startSession(words) {
   // `words` is the queue of goes; a word missed or peeked at goes back in a little later,
   // until it's spelled right first time. `byWord` tracks each word's goes.
   const byWord = new Map(pool.map((w) => [w.w, { w: w.w, first: null, goes: 0, done: false }]));
-  session = { words: pool, i: 0, byWord, points: 0 };
+  session = { words: pool, i: 0, byWord, flowers: 0, jars: 0 };
   track('start', { lists: cfg.selectedListIds, words: pool.length });
   show('practise');
   if (!pad) pad = new Pad($('pad'), { fingerMode: cfg.fingerMode, onChange: updateButtons });
-  $('score').textContent = '0';
+  showScore();
   presentWord();
 }
 
@@ -189,11 +189,21 @@ function updateButtons(busy = false) {
   $('btn-hear').disabled = busy === true;
 }
 
-function showJars() {
-  const jars = session.points / 2;
-  $('score').textContent = Math.floor(jars) + (jars % 1 ? '½' : '');
-  const s = $('score').parentElement;
-  s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump');
+// Scoring: a flower for every word spelled correctly (retries and peeks included),
+// and a jar of honey for each word right first time in this go, without peeking.
+function showScore(bump = {}) {
+  $('flowers').textContent = session.flowers;
+  $('score').textContent = session.jars;
+  for (const [id, on] of [['flower-box', bump.flower], ['jar-box', bump.jar]]) {
+    if (!on) continue;
+    const el = $(id);
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  }
+}
+
+// Does a correct answer now also win a jar? Only on the word's first go in this test, first try, no peek.
+function winsJar() {
+  return session.attempt === 1 && !session.peeked && session.byWord.get(current().w).goes === 0;
 }
 
 const praise = [
@@ -210,9 +220,11 @@ function finishWord(score) {
   const rec = session.byWord.get(w.w);
   const stats = (cfg.stats[w.listId] ||= {});
   // Remember how things were, in case a grown-up says Bumble misread it.
-  session.undo = { score, rec: { ...rec }, stat: stats[w.w] && { ...stats[w.w] }, inserted: -1 };
+  const flower = score > 0, jar = score === 2 && rec.goes === 0;
+  session.undo = { flower, jar, rec: { ...rec }, stat: stats[w.w] && { ...stats[w.w] }, inserted: -1 };
   session.finished = true;
-  session.points += score;
+  session.flowers += flower;
+  session.jars += jar;
   store.record(cfg, w.listId, w.w, score, rec.goes === 0);
   if (rec.goes === 0) rec.first = score;
   rec.goes++;
@@ -224,7 +236,7 @@ function finishWord(score) {
     session.undo.inserted = at;
   }
   store.save(cfg);
-  if (score) showJars();
+  showScore({ flower, jar });
   renderProgress();
   $('btn-check').classList.add('hidden');
   $('btn-next').classList.remove('hidden');
@@ -236,15 +248,15 @@ function correct() {
   const score = session.attempt === 1 && !session.peeked ? 2 : 1;
   const [html, spoken] = pick(praise);
   beeMood('happy', 'dance');
-  const jar = score === 2 ? 'a whole jar of honey 🍯' : 'half a jar of honey 🍯';
-  setBubble(`${html} You spelled <b>${esc(w.w)}</b> correctly and won ${jar}!`, { good: true });
+  const jar = winsJar();
+  const prize = jar ? 'a flower 🌸 and a jar of honey 🍯' : 'a flower 🌸';
+  setBubble(`${html} You spelled <b>${esc(w.w)}</b> correctly and won ${prize}!`, { good: true });
   $('reveal').classList.add('hidden');
   $('bubble-read').classList.add('hidden');
   $('btn-misread').classList.add('hidden');
   chime();
   confetti();
-  const jarSpoken = score === 2 ? 'a whole jar of honey' : 'half a jar of honey';
-  speech.say(`${spoken} You spelled ${speech.spoken(w.w, w.say)} correctly and won ${jarSpoken}!`);
+  speech.say(`${spoken} You spelled ${speech.spoken(w.w, w.say)} correctly and won ${jar ? 'a flower and a jar of honey' : 'a flower'}!`);
   finishWord(score);
 }
 
@@ -367,7 +379,8 @@ function misread() {
   const u = session.finished && session.undo;
   if (u) { // the word had already been scored as "not yet": undo that
     const w = current();
-    session.points -= u.score;
+    session.flowers -= u.flower;
+    session.jars -= u.jar;
     if (u.inserted >= 0) session.words.splice(u.inserted, 1);
     Object.assign(session.byWord.get(w.w), u.rec);
     if (u.stat) cfg.stats[w.listId][w.w] = u.stat; else delete cfg.stats[w.listId][w.w];
@@ -390,15 +403,15 @@ function showResults() {
   const firstTime = results.filter((r) => r.first === 2).length;
   const pct = firstTime / results.length;
   $('results-title').textContent = pct === 1 ? 'Perfect! Buzz-tastic!' : pct >= 0.7 ? 'Bee-utiful work!' : 'Well done for trying!';
-  const jars = session.points / 2;
-  $('results-sub').textContent = `You collected ${Math.floor(jars)}${jars % 1 ? '½' : ''} jar${jars === 1 ? '' : 's'} of honey 🍯`;
+  const { flowers, jars } = session;
+  $('results-sub').textContent = `You collected ${flowers} flower${flowers === 1 ? '' : 's'} 🌸 and ${jars} jar${jars === 1 ? '' : 's'} of honey 🍯`;
   $('results-list').innerHTML = results.filter((r) => r.goes).map((r) => r.first === 2
     ? `<li class="r2">⭐ ${esc(r.w)}</li>`
     : `<li class="r${r.done ? 1 : 0}">🔁 ${esc(r.w)} <small>(${r.goes} goes)</small></li>`).join('');
   const tricky = results.filter((r) => r.goes && r.first < 2);
   $('btn-results-tricky').classList.toggle('hidden', !tricky.length);
   show('results');
-  track('finish', { words: results.length, goes: session.words.length, firstTime, points: session.points });
+  track('finish', { words: results.length, goes: session.words.length, firstTime, flowers: session.flowers, jars: session.jars });
   if (pct >= 0.7) { confetti(); chime(); }
   speech.say($('results-title').textContent.replace('Bee-utiful', 'Beautiful'), $('results-sub').textContent);
 }

@@ -155,12 +155,14 @@ export function hint(target, read) {
     return out('y-for-i', `In this word the short ${b('i')} sound is spelt with a ${b('y')}!`);
   }
 
-  // prefixes dis- and mis-: just add them, keeping every letter of the word (disappoint, misspent)
-  m = t.match(/^(dis|mis)(..+)$/);
+  // prefixes dis-, mis-, sub- and tele-: just add them, keeping every letter of the word
+  // (disappoint, misspent, submarine, telescope). A mistake where the two parts join gets this hint.
+  m = t.match(/^(dis|mis|sub|tele)(..+)$/);
   if (m) {
-    const other = m[1] === 'dis' ? 'mis' : 'dis';
-    if (r.startsWith(other)) return out('prefix', `Listen carefully to the start: is it ${b(m[1] + '-')} or ${b(other + '-')}?`);
-    if (errs.some((o) => o.ti >= 2 && o.ti <= 3 && (o.t === 's' || o.r === 's'))) {
+    const other = { dis: 'mis', mis: 'dis' }[m[1]];
+    if (other && r.startsWith(other)) return out('prefix', `Listen carefully to the start: is it ${b(m[1] + '-')} or ${b(other + '-')}?`);
+    const join = m[1].length;
+    if (errs.some((o) => o.ti >= join - 1 && o.ti <= join)) {
       return out('prefix', `Just add ${b(m[1] + '-')} to the front. Keep every letter of both parts – no more, no fewer!`);
     }
   }
