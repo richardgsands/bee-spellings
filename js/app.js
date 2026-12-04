@@ -125,7 +125,7 @@ function startSession(words) {
   // `words` is the queue of goes; a word missed or peeked at goes back in a little later,
   // until it's spelled right first time. `byWord` tracks each word's goes.
   const byWord = new Map(pool.map((w) => [w.w, { w: w.w, first: null, goes: 0, done: false }]));
-  session = { words: pool, i: 0, byWord, flowers: 0, jars: 0 };
+  session = { words: pool, i: 0, byWord, flowers: 0, jars: 0, greet: true };
   track('start', { lists: cfg.selectedListIds, words: pool.length });
   show('practise');
   if (!pad) pad = new Pad($('pad'), { fingerMode: cfg.fingerMode, onChange: updateButtons });
@@ -135,10 +135,19 @@ function startSession(words) {
 
 function current() { return session.words[session.i]; }
 
+// Said once at the start of each test.
+function greetingText() {
+  const name = (cfg.childName || '').trim();
+  const hello = isChristmas() ? 'Merry Christmas' : 'Hello';
+  return `${hello}${name ? ' ' + name : ''}, are you ready to do some spellings?`;
+}
+
 function sayWord() {
   const w = current();
   const word = speech.spoken(w.w, w.say);
-  return speech.say(`Can you write… ${word}?`, cfg.readSentence && w.sentence);
+  const greeting = session.greet ? greetingText() : '';
+  session.greet = false;
+  return speech.say(greeting, `Can you write… ${word}?`, cfg.readSentence && w.sentence);
 }
 
 function setBubble(html, { good = false } = {}) {
@@ -189,8 +198,8 @@ function updateButtons(busy = false) {
   $('btn-hear').disabled = busy === true;
 }
 
-// Scoring: a flower for every word spelled correctly (retries and peeks included),
-// and a jar of honey for each word right first time in this go, without peeking.
+// Scoring: a jar of honey for each word right first time in this go, without peeking;
+// a flower for any other correct spelling (after a mistake, a peek, or when the word comes back).
 function showScore(bump = {}) {
   $('flowers').textContent = session.flowers;
   $('score').textContent = session.jars;
@@ -220,7 +229,7 @@ function finishWord(score) {
   const rec = session.byWord.get(w.w);
   const stats = (cfg.stats[w.listId] ||= {});
   // Remember how things were, in case a grown-up says Bumble misread it.
-  const flower = score > 0, jar = score === 2 && rec.goes === 0;
+  const jar = score === 2 && rec.goes === 0, flower = score > 0 && !jar;
   session.undo = { flower, jar, rec: { ...rec }, stat: stats[w.w] && { ...stats[w.w] }, inserted: -1 };
   session.finished = true;
   session.flowers += flower;
@@ -249,14 +258,14 @@ function correct() {
   const [html, spoken] = pick(praise);
   beeMood('happy', 'dance');
   const jar = winsJar();
-  const prize = jar ? 'a flower 🌸 and a jar of honey 🍯' : 'a flower 🌸';
+  const prize = jar ? 'a jar of honey 🍯' : 'a flower 🌸';
   setBubble(`${html} You spelled <b>${esc(w.w)}</b> correctly and won ${prize}!`, { good: true });
   $('reveal').classList.add('hidden');
   $('bubble-read').classList.add('hidden');
   $('btn-misread').classList.add('hidden');
   chime();
   confetti();
-  speech.say(`${spoken} You spelled ${speech.spoken(w.w, w.say)} correctly and won ${jar ? 'a flower and a jar of honey' : 'a flower'}!`);
+  speech.say(`${spoken} You spelled ${speech.spoken(w.w, w.say)} correctly and won ${jar ? 'a jar of honey' : 'a flower'}!`);
   finishWord(score);
 }
 
@@ -457,6 +466,7 @@ function renderSettings() {
   $('list-name').value = list().name;
   $('list-note').value = list().note || '';
   $('per-go').value = String(cfg.perGo);
+  $('child-name').value = cfg.childName || '';
   $('read-sentence').checked = cfg.readSentence;
   $('share-samples').checked = cfg.shareSamples !== false;
   $('finger-mode').value = cfg.fingerMode;
@@ -580,6 +590,7 @@ function bindSettings() {
   });
   $('btn-test-reader').addEventListener('click', testReader);
   $('per-go').addEventListener('change', (e) => { cfg.perGo = Number(e.target.value); persist(); });
+  $('child-name').addEventListener('change', (e) => { cfg.childName = e.target.value.trim(); persist(); });
   $('read-sentence').addEventListener('change', (e) => { cfg.readSentence = e.target.checked; persist(); });
   $('share-samples').addEventListener('change', (e) => { cfg.shareSamples = e.target.checked; persist(); });
   $('finger-mode').addEventListener('change', (e) => { cfg.fingerMode = e.target.value; persist(); });
@@ -683,6 +694,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 window.addEventListener('pageshow', (e) => { if (e.persisted) checkForUpdate(); });
 setInterval(checkForUpdate, 3 * 60 * 1000);
 checkForUpdate();
+
+// Christmas touches (hat and greeting) appear automatically in December.
+function isChristmas() { return new Date().getMonth() === 11; }
+document.body.classList.toggle('christmas', isChristmas());
 
 bindSettings();
 speech.configure(cfg);

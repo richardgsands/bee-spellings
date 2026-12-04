@@ -56,6 +56,11 @@
       <path class="mouth mouth-happy" d="M82 108 Q100 136 118 108 Z"/>
       <ellipse class="mouth mouth-think" cx="104" cy="117" rx="6" ry="7"/>
       <path class="mouth mouth-oops" d="M84 120 q5 -6 10 0 t10 0 t10 0"/>
+      <g class="xmas-hat">
+        <path d="M68 56 C70 22 100 4 130 6 C146 8 158 20 162 34 L136 56 Z" class="hat-red"/>
+        <rect x="58" y="46" width="88" height="18" rx="9" class="hat-fur"/>
+        <circle cx="162" cy="36" r="10" class="hat-fur"/>
+      </g>
     </svg>
   </template>
 
@@ -184,6 +189,7 @@
 
       <section class="panel">
         <h3>Practice</h3>
+        <label class="field-inline">Child's name <input type="text" id="child-name" autocomplete="off" autocapitalize="words" placeholder="e.g. Max" style="max-width:160px"></label>
         <label class="field-inline">Words per go
           <select id="per-go">
             <option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="0">All</option>

@@ -185,6 +185,29 @@ const y3Autumn2Week5 = [
   ['television', 'We watched a film on the television.'],
 ];
 
+const y3Autumn2Week6 = [
+  ['supermarket', 'We buy our food at the supermarket.'],
+  ['superman', 'My little brother dressed up as superman.'],
+  ['superstar', 'The singer became a superstar.'],
+  ['supercar', 'A shiny red supercar zoomed past.'],
+  ['prehistoric', 'Dinosaurs lived in prehistoric times.'],
+  ['supermodel', 'The supermodel walked down the catwalk.'],
+  ['supernatural', 'The story was about a supernatural ghost.'],
+  ['supernova', 'A supernova is a giant exploding star.'],
+  ['superstition', 'It is a superstition that black cats are unlucky.'],
+  ['predate', 'Some trees predate the castle by hundreds of years.'],
+  ['autobiography', 'She wrote an autobiography about her own life.'],
+  ['automate', 'Robots can automate jobs in a factory.'],
+  ['autograph', 'The footballer signed his autograph for me.'],
+  ['autonomy', 'Older children are given more autonomy.'],
+  ['precaution', 'Wear a helmet as a precaution.'],
+  ['preface', 'The preface is at the start of the book.'],
+  ['predetermined', 'The route of the race was predetermined.'],
+  ['prefix', 'Super is a prefix that means above.'],
+  ['precondition', 'Tidying up is a precondition for playtime.'],
+  ['preview', 'We watched a preview of the new film.'],
+];
+
 const builtInLists = () => [
   {
     id: 'y3-autumn1-week4',
@@ -234,16 +257,23 @@ const builtInLists = () => [
     note: 'The prefixes re- (again or back), sub- (under) and tele- (far away). Add the prefix to the front: the rest of the word doesn\'t change (re + appear = reappear, tele + scope = telescope).',
     words: y3Autumn2Week5.map(([w, sentence]) => ({ w, sentence })),
   },
+  {
+    id: 'y3-autumn2-week6',
+    name: 'Y3 Autumn 2 – Week 6',
+    note: 'The prefixes super- (above or more than), pre- (before) and auto- (self). Add the prefix to the front: the rest of the word doesn\'t change (super + market = supermarket, pre + view = preview).',
+    words: y3Autumn2Week6.map(([w, sentence]) => ({ w, sentence })),
+  },
 ];
 
 export function defaultConfig() {
   return {
     version: 1,
-    selectedListIds: ['y3-autumn2-week5'], // the list being practised (one at a time)
-    activeListId: 'y3-autumn2-week5', // the list open for editing in Grown-ups
+    selectedListIds: ['y3-autumn2-week6'], // the list being practised (one at a time)
+    activeListId: 'y3-autumn2-week6', // the list open for editing in Grown-ups
     perGo: 10,
     fingerMode: 'auto',
     readSentence: true,
+    childName: '',
     shareSamples: true, // let the reader save pictures of the written words (Grown-ups can turn off)
     voiceURI: '',
     rate: 0.9,

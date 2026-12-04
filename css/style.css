@@ -223,6 +223,10 @@ h3 { font-size: 22px; color: var(--brown); margin-bottom: 12px; }
 }
 .honey-score.bump { animation: bump 0.4s; }
 .scores { display: flex; gap: 8px; }
+.xmas-hat { display: none; }
+body.christmas .xmas-hat { display: inline; }
+.hat-red { fill: #d7263d; stroke: var(--brown); stroke-width: 4; stroke-linejoin: round; }
+.hat-fur { fill: #fff; stroke: var(--brown); stroke-width: 4; }
 @media (max-width: 600px) { .scores .honey-score { min-width: 0; padding: 4px 10px; font-size: 20px; } }
 @keyframes bump { 50% { transform: scale(1.25); } }
 

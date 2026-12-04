@@ -155,9 +155,9 @@ export function hint(target, read) {
     return out('y-for-i', `In this word the short ${b('i')} sound is spelt with a ${b('y')}!`);
   }
 
-  // prefixes dis-, mis-, sub- and tele-: just add them, keeping every letter of the word
-  // (disappoint, misspent, submarine, telescope). A mistake where the two parts join gets this hint.
-  m = t.match(/^(dis|mis|sub|tele)(..+)$/);
+  // prefixes dis-, mis-, sub-, tele-, super-, pre- and auto-: just add them, keeping every letter
+  // of the word (disappoint, misspent, telescope, supermarket). A mistake where the two parts join gets this hint.
+  m = t.match(/^(dis|mis|sub|tele|super|pre|auto)(...+)$/);
   if (m) {
     const other = { dis: 'mis', mis: 'dis' }[m[1]];
     if (other && r.startsWith(other)) return out('prefix', `Listen carefully to the start: is it ${b(m[1] + '-')} or ${b(other + '-')}?`);

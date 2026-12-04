@@ -105,6 +105,14 @@ test('autumn 2 week 5: prefixes sub- and tele-', () => {
   assert.notEqual(rule('replies', 'repplies'), 'prefix'); // re- words in other weeks aren't affected
 });
 
+test('autumn 2 week 6: prefixes super-, pre- and auto-', () => {
+  assert.equal(rule('superman', 'supeman'), 'prefix');
+  assert.equal(rule('supermarket', 'supemarket'), 'prefix');
+  assert.equal(rule('preview', 'priview'), 'prefix');
+  assert.equal(rule('autograph', 'autagraph'), 'prefix');
+  assert.notEqual(rule('autograph', 'autogaph'), 'prefix'); // the join is fine
+});
+
 test('word already ends in e', () => {
   assert.equal(rule('nicer', 'niceer'), 'drop-e');
   assert.equal(rule('nicest', 'niceest'), 'drop-e');
@@ -133,6 +141,7 @@ test('hints never reveal the whole word', () => {
     'young', 'touch', 'double', 'trouble', 'country', 'courage', 'encourage', 'colour', 'couple', 'southern', 'cousins', 'nourish', 'countries', 'rough', 'cousin', 'doubling', 'touched', 'youngster', 'troubling',
     'disappoint', 'disgrace', 'disguise', 'dishearten', 'dishonest', 'disagree', 'disobey', 'dislike', 'disrespect', 'misbehave', 'misunderstand', 'misconduct', 'misguided', 'mislead', 'misunderstood', 'misdeed', 'misuse', 'misfire', 'misspent', 'misplace',
     'redo', 'reappear', 'reassure', 'return', 'telescope', 'rearrange', 'refresh', 'redecorate', 'recount', 'telesales', 'reassess', 'subheading', 'submarine', 'subdivide', 'telegraph', 'submerge', 'subject', 'telepathy', 'teletext', 'television',
+    'supermarket', 'superman', 'superstar', 'supercar', 'prehistoric', 'supermodel', 'supernatural', 'supernova', 'superstition', 'predate', 'autobiography', 'automate', 'autograph', 'autonomy', 'precaution', 'preface', 'predetermined', 'prefix', 'precondition', 'preview',
     'replies', 'copied', 'happier', 'nicer', 'patted', 'patting', 'walked', 'kinder', 'walk', 'kind'];
   const misspell = (w) => w.slice(0, -1);
   for (const w of words) {

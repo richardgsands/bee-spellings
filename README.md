@@ -5,12 +5,13 @@ A handwriting spelling practice app for primary school pupils, designed for **Sa
 Bumble the bee reads each word aloud. The child writes the word on the lined pad, and Bumble checks it and gives friendly hints:
 
 - **Hear it**: read the word (and an example sentence) again.
-- **Peek**: show the word for 3 seconds (no jar of honey for that word, but still a flower when it's spelled right).
+- **Peek**: show the word for 3 seconds (a flower instead of a jar of honey when it's spelled right).
 - **Check**: the handwriting is read and compared with the word.
-  1. First mistake: if a spelling rule applies, Bumble gives the rule hint together with the side-by-side comparison from step 2. If only a letter or two is wrong, it goes straight to the comparison. Otherwise it gives a hint that doesn't give the answer away. Hints know the spelling rules: y → i before -es/-ed/-er/-est, keep the y before -ing, y spelling a short i sound (gym), ou spelling a short u sound (touch), adding dis-, mis-, sub- and tele- without changing the word, doubling after a short vowel or a stressed ending (and not doubling otherwise), and dropping or not repeating a final e.
+  1. First mistake: if a spelling rule applies, Bumble gives the rule hint together with the side-by-side comparison from step 2. If only a letter or two is wrong, it goes straight to the comparison. Otherwise it gives a hint that doesn't give the answer away. Hints know the spelling rules: y → i before -es/-ed/-er/-est, keep the y before -ing, y spelling a short i sound (gym), ou spelling a short u sound (touch), adding dis-, mis-, sub-, tele-, super-, pre- and auto- without changing the word, doubling after a short vowel or a stressed ending (and not doubling otherwise), and dropping or not repeating a final e.
   2. Second mistake (if not already shown): Bumble shows what it read next to the real word with the letters to fix highlighted, and the child copies it.
 - **Every word gets a turn**: each go starts with the words shown longest ago (remembered on the device), so all the words in a list come up before any repeat.
-- **Scoring**: a flower 🌸 for every word spelled correctly (even after a mistake, a peek, or when it comes back), and a jar of honey 🍯 for each word spelled right first time in that go, without peeking.
+- **Scoring**: a jar of honey 🍯 for each word spelled right first time in that go, without peeking, and a flower 🌸 for any other correct spelling (after a mistake, a peek, or when the word comes back).
+- **Greeting and Christmas**: Bumble greets the child by name at the start of each go (set the name under Grown-ups). In December Bumble wears a Christmas hat and says "Merry Christmas".
 - **Try again**: a word that was missed or peeked at comes back after one other word, until it's spelled right first time without peeking.
 - **Tricky words**: practise again the words that weren't right first time last go.
 - **My words**: on the home screen, choose which week's list to practise.
@@ -20,7 +21,7 @@ Bumble the bee reads each word aloud. The child writes the word on the lined pad
 Press and hold **Grown-ups** on the home screen for 1.5 seconds. There you can:
 - add, edit or delete word lists
 - add example sentences
-- choose how many words per go, the voice and the speed
+- set the child's name, choose how many words per go, the voice and the speed
 - see how many times each word was spelled right first time (e.g. *3 of 5* goes) in the word list
 - set palm rejection: once the Pencil is used, finger touches are ignored
 - export or import lists as JSON
@@ -99,6 +100,7 @@ Built-in word lists (choose one on the home screen, newest first):
 - **Y3 Autumn 2, Week 3:** ou making a short u sound (young, touch, double, country).
 - **Y3 Autumn 2, Week 4:** the prefixes dis- and mis- (disappoint, misspent).
 - **Y3 Autumn 2, Week 5:** the prefixes re-, sub- and tele- (reappear, submarine, telescope).
+- **Y3 Autumn 2, Week 6:** the prefixes super-, pre- and auto- (supermarket, preview, autograph).
 
 New built-in lists are added to existing devices automatically, without touching their own lists.
 
