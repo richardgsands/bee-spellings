@@ -67,6 +67,7 @@ function confetti() {
 
 // ---------- screens ----------
 function show(id) {
+  closeConfirm();
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
   if (id === 'home') { if (updateReady) return location.reload(); renderHome(); }
   if (id === 'learn') renderLearn();
@@ -447,6 +448,52 @@ function closePeek() {
 }
 
 // ---------- grown-ups (press and hold) ----------
+// ---------- in-page confirm and notices (no browser pop-ups) ----------
+let openPop = null;
+function closeConfirm() {
+  openPop?.remove();
+  openPop = null;
+  document.removeEventListener('pointerdown', outsidePop, true);
+  document.removeEventListener('keydown', escPop, true);
+}
+function outsidePop(e) { if (openPop && !openPop.contains(e.target)) closeConfirm(); }
+function escPop(e) { if (e.key === 'Escape') closeConfirm(); }
+
+// A small box under the button asking to confirm; `onYes` runs only if they press the yes button.
+function confirmInline(anchor, message, yesLabel, onYes, { danger = false } = {}) {
+  closeConfirm();
+  const pop = document.createElement('div');
+  pop.className = 'confirm-pop';
+  pop.setAttribute('role', 'dialog');
+  pop.innerHTML = `<p>${esc(message)}</p><div class="row">
+    <button class="btn btn-small" data-no>Cancel</button>
+    <button class="btn btn-small ${danger ? 'btn-danger' : 'btn-honey'}" data-yes>${esc(yesLabel)}</button></div>`;
+  pop.querySelector('[data-no]').addEventListener('click', closeConfirm);
+  pop.querySelector('[data-yes]').addEventListener('click', () => { closeConfirm(); onYes(); });
+  document.body.append(pop);
+  const r = anchor.getBoundingClientRect();
+  const left = Math.min(Math.max(16, r.left + window.scrollX), window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 16);
+  pop.style.left = left + 'px';
+  pop.style.top = (r.bottom + window.scrollY + 8) + 'px';
+  openPop = pop;
+  setTimeout(() => {
+    document.addEventListener('pointerdown', outsidePop, true);
+    document.addEventListener('keydown', escPop, true);
+  });
+  pop.querySelector('[data-yes]').focus();
+}
+
+// A short message under the Save & share buttons.
+let noticeTimer = null;
+function notice(text, { bad = false } = {}) {
+  const el = $('share-notice');
+  el.textContent = text;
+  el.classList.toggle('bad', bad);
+  el.classList.remove('hidden');
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => el.classList.add('hidden'), 6000);
+}
+
 function holdButton(btn, ms, done) {
   let raf = 0, start = 0;
   const step = (t) => {
@@ -559,24 +606,36 @@ function bindSettings() {
   $('list-select').addEventListener('change', (e) => { cfg.activeListId = e.target.value; persist(); renderSettings(); });
   $('list-name').addEventListener('change', (e) => { list().name = e.target.value.trim() || 'My words'; persist(); renderSettings(); });
   $('list-note').addEventListener('change', (e) => { list().note = e.target.value.trim(); persist(); });
-  $('btn-new-list').addEventListener('click', () => {
-    const name = prompt('Name for the new list:', 'New spellings');
-    if (name === null) return;
-    const l = { id: store.newId(), name: name.trim() || 'New spellings', note: '', words: [] };
+  const newListRow = (open) => {
+    $('new-list-row').classList.toggle('hidden', !open);
+    if (open) { $('new-list-name').value = ''; $('new-list-name').focus(); }
+  };
+  const createList = () => {
+    const l = { id: store.newId(), name: $('new-list-name').value.trim() || 'New spellings', note: '', words: [] };
     cfg.lists.push(l);
     cfg.activeListId = l.id;
     persist();
+    newListRow(false);
     renderSettings();
     $('add-words').focus();
+  };
+  $('btn-new-list').addEventListener('click', () => newListRow(true));
+  $('btn-new-list-create').addEventListener('click', createList);
+  $('btn-new-list-cancel').addEventListener('click', () => newListRow(false));
+  $('new-list-name').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') createList();
+    if (e.key === 'Escape') newListRow(false);
   });
-  $('btn-del-list').addEventListener('click', () => {
-    if (cfg.lists.length < 2 || !confirm(`Delete the list “${list().name}”?`)) return;
-    if (store.isBuiltIn(list().id)) cfg.removedBuiltIns.push(list().id);
-    cfg.lists = cfg.lists.filter((l) => l.id !== list().id);
-    cfg.activeListId = cfg.lists[0].id;
-    store.tidySelection(cfg);
-    persist();
-    renderSettings();
+  $('btn-del-list').addEventListener('click', (e) => {
+    if (cfg.lists.length < 2) return;
+    confirmInline(e.currentTarget, `Delete the list “${list().name}”?`, 'Delete', () => {
+      if (store.isBuiltIn(list().id)) cfg.removedBuiltIns.push(list().id);
+      cfg.lists = cfg.lists.filter((l) => l.id !== list().id);
+      cfg.activeListId = cfg.lists[0].id;
+      store.tidySelection(cfg);
+      persist();
+      renderSettings();
+    }, { danger: true });
   });
   $('btn-add-words').addEventListener('click', () => {
     const have = new Set(list().words.map((w) => w.w.toLowerCase()));
@@ -621,21 +680,26 @@ function bindSettings() {
       }
       persist();
       renderSettings();
-      alert(`Imported ${lists.length} list${lists.length === 1 ? '' : 's'}.`);
+      notice(`Imported ${lists.length} list${lists.length === 1 ? '' : 's'}.`);
     } catch {
-      alert('Sorry, that file doesn’t look like a Spelling Bee export.');
+      notice('Sorry, that file doesn’t look like a Spelling Bee export.', { bad: true });
     }
   });
-  $('btn-clear-stats').addEventListener('click', () => {
-    if (!confirm('Forget which words were tricky?')) return;
-    cfg.stats = {};
-    persist();
+  $('btn-clear-stats').addEventListener('click', (e) => {
+    confirmInline(e.currentTarget, 'Forget which words were tricky, and the right-first-time tally?', 'Reset progress', () => {
+      cfg.stats = {};
+      persist();
+      renderSettings();
+      notice('Progress reset.');
+    }, { danger: true });
   });
-  $('btn-reset').addEventListener('click', () => {
-    if (!confirm('Reset all lists and settings back to the start? Your own lists will be deleted.')) return;
-    cfg = store.defaultConfig();
-    persist();
-    renderSettings();
+  $('btn-reset').addEventListener('click', (e) => {
+    confirmInline(e.currentTarget, 'Reset all lists and settings back to the start? Your own lists will be deleted.', 'Reset everything', () => {
+      cfg = store.defaultConfig();
+      persist();
+      renderSettings();
+      notice('Everything is back to the start.');
+    }, { danger: true });
   });
   $('btn-settings-done').addEventListener('click', () => show('home'));
 }
@@ -657,11 +721,11 @@ $('btn-undo').addEventListener('click', () => pad.undo());
 $('btn-clear').addEventListener('click', () => pad.clear());
 $('btn-check').addEventListener('click', check);
 $('btn-next').addEventListener('click', next);
-$('btn-quit').addEventListener('click', () => {
-  if (session && [...session.byWord.values()].some((r) => r.goes) && !confirm('Stop practising and go home?')) return;
-  speech.stop();
-  closePeek();
-  show('home');
+$('btn-quit').addEventListener('click', (e) => {
+  const goHome = () => { speech.stop(); closePeek(); show('home'); };
+  if (session && [...session.byWord.values()].some((r) => r.goes)) {
+    confirmInline(e.currentTarget, 'Stop practising and go home?', 'Go home', goHome);
+  } else goHome();
 });
 holdButton($('btn-grownups'), 1500, () => show('settings'));
 window.speechSynthesis?.addEventListener?.('voiceschanged', () => {

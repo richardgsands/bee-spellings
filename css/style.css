@@ -223,6 +223,16 @@ h3 { font-size: 22px; color: var(--brown); margin-bottom: 12px; }
 }
 .honey-score.bump { animation: bump 0.4s; }
 .scores { display: flex; gap: 8px; }
+.confirm-pop {
+  position: absolute; z-index: 50; max-width: min(340px, calc(100vw - 32px));
+  background: var(--card); border: 3px solid var(--brown); border-radius: 18px;
+  padding: 14px 16px; box-shadow: 0 8px 24px rgba(59, 42, 20, 0.25); font-size: 18px;
+}
+.confirm-pop p { margin: 0 0 12px; }
+.confirm-pop .row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.inline-notice { margin: 10px 0 0; font-size: 17px; color: var(--leaf); }
+.inline-notice.bad { color: var(--berry); }
+#new-list-row input { flex: 1; min-width: 180px; }
 .xmas-hat { display: none; }
 body.christmas .xmas-hat { display: inline; }
 .hat-red { fill: #d7263d; stroke: var(--brown); stroke-width: 4; stroke-linejoin: round; }
