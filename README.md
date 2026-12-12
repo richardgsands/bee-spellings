@@ -7,7 +7,7 @@ Bumble the bee reads each word aloud. The child writes the word on the lined pad
 - **Hear it**: read the word (and an example sentence) again.
 - **Peek**: show the word for 3 seconds (a flower instead of a jar of honey when it's spelled right).
 - **Check**: the handwriting is read and compared with the word.
-  1. First mistake: if a spelling rule applies, Bumble gives the rule hint together with the side-by-side comparison from step 2. If only a letter or two is wrong, it goes straight to the comparison. Otherwise it gives a hint that doesn't give the answer away. Hints know the spelling rules: y → i before -es/-ed/-er/-est, keep the y before -ing, y spelling a short i sound (gym), ou spelling a short u sound (touch), adding dis-, mis-, sub-, tele-, super-, pre- and auto- without changing the word, doubling after a short vowel or a stressed ending (and not doubling otherwise), and dropping or not repeating a final e.
+  1. First mistake: Bumble shows what it read next to the real word straight away, with the letters to fix highlighted, plus the rule hint when a spelling rule applies. Only if the writing looks like a completely different word does Bumble give a hint first ("listen carefully again"). Hints know the spelling rules: y → i before -es/-ed/-er/-est, keep the y before -ing, y spelling a short i sound (gym), ou spelling a short u sound (touch), adding dis-, mis-, sub-, tele-, super-, pre- and auto- without changing the word, doubling after a short vowel or a stressed ending (and not doubling otherwise), and dropping or not repeating a final e.
   2. Second mistake (if not already shown): Bumble shows what it read next to the real word with the letters to fix highlighted, and the child copies it.
 - **Every word gets a turn**: each go starts with the words shown longest ago (remembered on the device), so all the words in a list come up before any repeat.
 - **Scoring**: a jar of honey 🍯 for each word spelled right first time in that go, without peeking, and a flower 🌸 for any other correct spelling (after a mistake, a peek, or when the word comes back).
@@ -101,6 +101,7 @@ Built-in word lists (choose one on the home screen, newest first):
 - **Y3 Autumn 2, Week 4:** the prefixes dis- and mis- (disappoint, misspent).
 - **Y3 Autumn 2, Week 5:** the prefixes re-, sub- and tele- (reappear, submarine, telescope).
 - **Y3 Autumn 2, Week 6:** the prefixes super-, pre- and auto- (supermarket, preview, autograph).
+- **Y3 Autumn 2, Week 7:** tricky words to learn by heart (accidentally, believe, caught, centre).
 
 New built-in lists are added to existing devices automatically, without touching their own lists.
 

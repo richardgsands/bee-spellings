@@ -208,6 +208,31 @@ const y3Autumn2Week6 = [
   ['preview', 'We watched a preview of the new film.'],
 ];
 
+const y3Autumn2Week7 = [
+  ['accident', 'I spilt my drink by accident.'],
+  ['accidentally', 'I accidentally stepped on the cat\'s tail.'],
+  ['answer', 'Put up your hand to answer the question.'],
+  ['believe', 'I believe you can do it!'],
+  ['breathe', 'Take a deep breath, then breathe out slowly.'],
+  ['business', 'My aunt runs a cake business.'],
+  ['actual', 'This is the actual sword a knight used.'],
+  ['actually', 'I thought it would rain, but actually it was sunny.'],
+  ['appear', 'Stars appear in the sky at night.'],
+  ['bicycle', 'I rode my bicycle to the park.'],
+  ['build', 'Let us build a sandcastle.'],
+  ['calendar', 'Christmas Day is circled on the calendar.'],
+  ['address', 'Write your address on the envelope.'],
+  ['arrive', 'Santa will arrive on Christmas Eve.'],
+  ['breath', 'Hold your breath under the water.'],
+  ['busy', 'The bees are busy making honey.'],
+  ['caught', 'I caught the ball with one hand.'],
+  ['centre', 'The fountain is in the centre of the town.'],
+  ['century', 'A century is one hundred years.'],
+  ['certain', 'Are you certain you locked the door?'],
+  ['circle', 'Sit in a circle on the carpet.'],
+  ['complete', 'I need one more piece to complete the jigsaw.'],
+];
+
 const builtInLists = () => [
   {
     id: 'y3-autumn1-week4',
@@ -263,13 +288,19 @@ const builtInLists = () => [
     note: 'The prefixes super- (above or more than), pre- (before) and auto- (self). Add the prefix to the front: the rest of the word doesn\'t change (super + market = supermarket, pre + view = preview).',
     words: y3Autumn2Week6.map(([w, sentence]) => ({ w, sentence })),
   },
+  {
+    id: 'y3-autumn2-week7',
+    name: 'Y3 Autumn 2 – Week 7',
+    note: 'Tricky words to learn by heart. Look carefully at the hard part of each word: accidentally, believe, business, caught, centre.',
+    words: y3Autumn2Week7.map(([w, sentence]) => ({ w, sentence })),
+  },
 ];
 
 export function defaultConfig() {
   return {
     version: 1,
-    selectedListIds: ['y3-autumn2-week6'], // the list being practised (one at a time)
-    activeListId: 'y3-autumn2-week6', // the list open for editing in Grown-ups
+    selectedListIds: ['y3-autumn2-week7'], // the list being practised (one at a time)
+    activeListId: 'y3-autumn2-week7', // the list open for editing in Grown-ups
     perGo: 10,
     fingerMode: 'auto',
     readSentence: true,

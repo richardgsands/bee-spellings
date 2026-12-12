@@ -280,19 +280,20 @@ function wrong(read) {
   const w = current();
   boop();
   pad.dim();
-  // First mistake: a spelling-rule hint comes with the side-by-side comparison;
-  // a letter or two out goes straight to the comparison; otherwise a hint first.
+  // First mistake: show the side-by-side comparison straight away (with the rule hint
+  // when a spelling rule applies). Only a completely different word gets a hint first.
   const h = session.attempt === 1 ? hint(w.w, read) : null;
   const ruleHint = h && RULE_HINTS.has(h.rule);
-  const close = h && (ruleHint || letterErrors(w.w, read) <= 2);
-  if (session.attempt === 1 && !close) {
-    const lead = ['different', 'empty'].includes(h.rule) ? 'Good try!' : pick(['Ooh, nearly!', 'Good try!', 'So close!']);
+  const differentWord = h && ['different', 'empty'].includes(h.rule);
+  if (session.attempt === 1 && differentWord) {
+    const lead = 'Good try!';
     beeMood('oops', 'wiggle');
     setBubble(`${lead} ${h.html} Have another go! 💪`);
     speech.say(lead, h.speak, 'Have another go!');
     session.attempt = 2;
   } else if (session.attempt <= 2) {
-    const lead = ruleHint ? `${h.html} ` : close ? 'So close! ' : '';
+    const close = h && letterErrors(w.w, read) <= 2;
+    const lead = ruleHint ? `${h.html} ` : close ? 'So close! ' : h ? 'Good try! ' : '';
     const leadSpoken = ruleHint ? `${h.speak} ` : lead;
     beeMood('think', 'wiggle');
     setBubble(`${lead}Let's look at it together. The <span style="color:var(--leaf)">green</span> letters are the ones to fix. Copy it carefully, then press Check!`);

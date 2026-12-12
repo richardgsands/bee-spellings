@@ -142,6 +142,7 @@ test('hints never reveal the whole word', () => {
     'disappoint', 'disgrace', 'disguise', 'dishearten', 'dishonest', 'disagree', 'disobey', 'dislike', 'disrespect', 'misbehave', 'misunderstand', 'misconduct', 'misguided', 'mislead', 'misunderstood', 'misdeed', 'misuse', 'misfire', 'misspent', 'misplace',
     'redo', 'reappear', 'reassure', 'return', 'telescope', 'rearrange', 'refresh', 'redecorate', 'recount', 'telesales', 'reassess', 'subheading', 'submarine', 'subdivide', 'telegraph', 'submerge', 'subject', 'telepathy', 'teletext', 'television',
     'supermarket', 'superman', 'superstar', 'supercar', 'prehistoric', 'supermodel', 'supernatural', 'supernova', 'superstition', 'predate', 'autobiography', 'automate', 'autograph', 'autonomy', 'precaution', 'preface', 'predetermined', 'prefix', 'precondition', 'preview',
+    'accident', 'accidentally', 'actual', 'actually', 'appear', 'build', 'calendar', 'address', 'arrive', 'breath', 'busy', 'caught', 'centre', 'century', 'certain', 'circle', 'complete',
     'replies', 'copied', 'happier', 'nicer', 'patted', 'patting', 'walked', 'kinder', 'walk', 'kind'];
   const misspell = (w) => w.slice(0, -1);
   for (const w of words) {
