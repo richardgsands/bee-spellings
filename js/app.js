@@ -8,6 +8,14 @@ import * as store from './words.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+// Like pick, but never the same one twice in a row.
+const lastPicked = new Map();
+function pickFresh(arr) {
+  let i = Math.floor(Math.random() * arr.length);
+  if (arr.length > 1 && i === lastPicked.get(arr)) i = (i + 1 + Math.floor(Math.random() * (arr.length - 1))) % arr.length;
+  lastPicked.set(arr, i);
+  return arr[i];
+}
 
 let cfg = store.load();
 let session = null;
@@ -224,7 +232,29 @@ const praise = [
   ['Un-bee-lievable!', 'Unbelievable!'],
   ['Sweet as honey!', 'Sweet as honey!'],
   ["You're the bee's knees!", "You're the bee's knees!"],
+  ['Brilliant!', 'Brilliant!'],
+  ['Fantastic!', 'Fantastic!'],
+  ['Spot on!', 'Spot on!'],
 ];
+
+// What Bumble says after a right answer. Each takes the word as HTML and as said aloud,
+// and gives [bubble HTML, spoken]. Jar lines are for right first time; flower lines for the rest.
+const jarLines = [
+  (h, s) => [`You got <b>${h}</b> right first time! Here's a jar of honey 🍯`, `You got ${s} right first time! Here's a jar of honey.`],
+  (h, s) => [`You spelled <b>${h}</b> perfectly. Have a jar of honey! 🍯`, `You spelled ${s} perfectly. Have a jar of honey!`],
+  (h, s) => [`That's exactly how to spell <b>${h}</b>. Another jar of honey for the hive! 🍯`, `That's exactly how to spell ${s}. Another jar of honey for the hive!`],
+  (h) => [`Right first time with <b>${h}</b>! A jar of honey for you 🍯`, `Right first time! A jar of honey for you.`],
+  (h, s) => [`Every letter of <b>${h}</b> is right! That's a jar of honey 🍯`, `Every letter of ${s} is right! That's a jar of honey.`],
+  (h) => [`Nailed it! <b>${h}</b> earns you a jar of honey 🍯`, `Nailed it! That earns you a jar of honey.`],
+];
+const flowerLines = [
+  (h, s) => [`You've got <b>${h}</b> now. Here's a flower 🌸`, `You've got ${s} now. Here's a flower.`],
+  (h, s) => [`Well done for sticking with it! <b>${h}</b> is right. Have a flower 🌸`, `Well done for sticking with it! ${s} is right. Have a flower.`],
+  (h, s) => [`That's it, <b>${h}</b>! A flower for you 🌸`, `That's it, ${s}! A flower for you.`],
+  (h) => [`Yes! <b>${h}</b> is spelled correctly. A flower for the hive 🌸`, `Yes! That's spelled correctly. A flower for the hive.`],
+  (h, s) => [`You spelled <b>${h}</b> correctly this time. Here's a flower 🌸`, `You spelled ${s} correctly this time. Here's a flower.`],
+];
+const STREAK_SAYS = new Set([3, 5, 10, 15, 20, 25, 30]);
 
 function finishWord(score) {
   const w = current();
@@ -257,17 +287,19 @@ function finishWord(score) {
 function correct() {
   const w = current();
   const score = session.attempt === 1 && !session.peeked ? 2 : 1;
-  const [html, spoken] = pick(praise);
+  const [praiseHTML, praiseSpoken] = pickFresh(praise);
   beeMood('happy', 'dance');
   const jar = winsJar();
-  const prize = jar ? 'a jar of honey 🍯' : 'a flower 🌸';
-  setBubble(`${html} You spelled <b>${esc(w.w)}</b> correctly and won ${prize}!`, { good: true });
+  session.streak = jar ? (session.streak || 0) + 1 : 0;
+  const [lineHTML, lineSpoken] = pickFresh(jar ? jarLines : flowerLines)(esc(w.w), speech.spoken(w.w, w.say));
+  const streak = STREAK_SAYS.has(session.streak) ? `That's ${session.streak} in a row!` : '';
+  setBubble(`${praiseHTML} ${lineHTML}${streak ? ` <b>${streak}</b> 🔥` : ''}`, { good: true });
   $('reveal').classList.add('hidden');
   $('bubble-read').classList.add('hidden');
   $('btn-misread').classList.add('hidden');
   chime();
   confetti();
-  speech.say(`${spoken} You spelled ${speech.spoken(w.w, w.say)} correctly and won ${jar ? 'a jar of honey' : 'a flower'}!`);
+  speech.say(praiseSpoken, lineSpoken, streak);
   finishWord(score);
 }
 
