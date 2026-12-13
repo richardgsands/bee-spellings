@@ -11,6 +11,7 @@ Bumble the bee reads each word aloud. The child writes the word on the lined pad
   2. Second mistake (if not already shown): Bumble shows what it read next to the real word with the letters to fix highlighted, and the child copies it.
 - **Every word gets a turn**: each go starts with the words shown longest ago (remembered on the device), so all the words in a list come up before any repeat.
 - **Scoring**: a jar of honey 🍯 for each word spelled right first time in that go, without peeking, and a flower 🌸 for any other correct spelling (after a mistake, a peek, or when the word comes back).
+- **Full marks**: when every word of a whole list (not a tricky-words go) is right first time, Bumble flies round the hive in a celebration screen. In December the hive has snow, fairy lights and holly.
 - **Greeting and Christmas**: Bumble greets the child by name at the start of each go (set the name under Grown-ups). In December Bumble wears a Christmas hat and says "Merry Christmas".
 - **Try again**: a word that was missed or peeked at comes back after one other word, until it's spelled right first time without peeking.
 - **Tricky words**: practise again the words that weren't right first time last go.

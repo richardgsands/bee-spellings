@@ -245,6 +245,41 @@
     </div>
   </div>
 
+  <!-- Full marks on a whole list: Bumble flies round the hive -->
+  <div class="party hidden" id="party" role="dialog" aria-labelledby="party-title">
+    <div class="party-card">
+      <div class="hive-stage" aria-hidden="true">
+        <svg class="hive" viewBox="0 0 240 240">
+          <defs><clipPath id="hive-clip"><path d="M32 214 C30 120 60 44 120 40 C180 44 210 120 208 214 Z"/></clipPath></defs>
+          <ellipse cx="120" cy="222" rx="96" ry="10" class="hive-shadow"/>
+          <path d="M32 214 C30 120 60 44 120 40 C180 44 210 120 208 214 Z" class="hive-body"/>
+          <g clip-path="url(#hive-clip)" class="hive-bands">
+            <path d="M10 70 Q120 86 230 70"/><path d="M10 100 Q120 118 230 100"/>
+            <path d="M10 130 Q120 150 230 130"/><path d="M10 160 Q120 182 230 160"/>
+            <path d="M10 190 Q120 212 230 190"/>
+          </g>
+          <path d="M32 214 C30 120 60 44 120 40 C180 44 210 120 208 214 Z" class="hive-outline"/>
+          <path d="M98 214 Q98 182 120 182 Q142 182 142 214 Z" class="hive-door"/>
+          <path d="M150 84 q8 2 10 12 q2 14 -4 18 q-6 -4 -4 -14 q1 -8 -2 -16 Z" class="hive-drip"/>
+          <g class="xmas-only">
+            <path d="M58 92 C66 60 92 42 120 40 C148 42 174 60 182 92 q-9 8 -18 0 q-10 9 -21 0 q-11 9 -23 0 q-11 9 -22 0 q-11 9 -21 0 q-9 8 -19 0 Z" class="hive-snow"/>
+            <path d="M24 152 Q120 186 216 152" class="lights-wire"/>
+            <circle cx="42" cy="160" r="6" class="light l1"/><circle cx="70" cy="168" r="6" class="light l2"/>
+            <circle cx="98" cy="172" r="6" class="light l3"/><circle cx="126" cy="173" r="6" class="light l1"/>
+            <circle cx="154" cy="170" r="6" class="light l2"/><circle cx="182" cy="164" r="6" class="light l3"/>
+            <circle cx="206" cy="156" r="6" class="light l1"/>
+            <path d="M140 196 q8 -12 22 -10 q-4 6 2 10 q-8 2 -10 10 q-6 -6 -14 -10 Z" class="holly"/>
+            <path d="M140 196 q-6 -14 -20 -14 q4 6 -2 10 q8 2 8 12 q6 -6 14 -8 Z" class="holly"/>
+            <circle cx="138" cy="194" r="4" class="berry"/><circle cx="145" cy="198" r="4" class="berry"/>
+          </g>
+        </svg>
+        <div class="orbit"><div class="orbit-y"><div class="bee bee-fly mood-happy" data-bee></div></div></div>
+      </div>
+      <h1 id="party-title">Every word right first time!</h1>
+      <p class="tagline" id="party-sub"></p>
+      <button class="btn btn-big btn-honey" id="btn-party">Hooray! 🎉</button>
+    </div>
+  </div>
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
   <script>

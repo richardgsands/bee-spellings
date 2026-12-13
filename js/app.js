@@ -49,9 +49,8 @@ function tone(freqs, dur = 0.12, type = 'sine') {
 const chime = () => tone([523, 659, 784, 1047], 0.1, 'triangle');
 const boop = () => tone([392, 330], 0.14, 'sine');
 
-function confetti() {
+function confetti(bits = ['🐝', '🍯', '⭐', '🌼', '✨']) {
   const box = $('confetti');
-  const bits = ['🐝', '🍯', '⭐', '🌼', '✨'];
   for (let i = 0; i < 26; i++) {
     const el = document.createElement('i');
     el.textContent = pick(bits);
@@ -68,6 +67,7 @@ function confetti() {
 // ---------- screens ----------
 function show(id) {
   closeConfirm();
+  endParty();
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
   if (id === 'home') { if (updateReady) return location.reload(); renderHome(); }
   if (id === 'learn') renderLearn();
@@ -117,7 +117,8 @@ function renderLearn() {
 }
 
 // ---------- practise ----------
-function startSession(words) {
+// `full`: a whole-list test (not tricky words), so all-right-first-time earns the big celebration.
+function startSession(words, { full = false } = {}) {
   if (!words.length) return;
   // Least recently shown words first (random among equals), so every word gets a turn.
   const shownAt = (w) => cfg.stats[w.listId]?.[w.w]?.shownAt || 0;
@@ -126,7 +127,7 @@ function startSession(words) {
   // `words` is the queue of goes; a word missed or peeked at goes back in a little later,
   // until it's spelled right first time. `byWord` tracks each word's goes.
   const byWord = new Map(pool.map((w) => [w.w, { w: w.w, first: null, goes: 0, done: false }]));
-  session = { words: pool, i: 0, byWord, flowers: 0, jars: 0, greet: true };
+  session = { words: pool, i: 0, byWord, flowers: 0, jars: 0, greet: true, full: full && pool.length === words.length };
   track('start', { lists: cfg.selectedListIds, words: pool.length });
   show('practise');
   if (!pad) pad = new Pad($('pad'), { fingerMode: cfg.fingerMode, onChange: updateButtons });
@@ -408,24 +409,56 @@ function next() {
   presentWord();
 }
 
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+// "7 jars of honey 🍯 and 5 flowers 🌸", leaving out anything there are none of.
+function prizesText({ jars, flowers }, emoji = true) {
+  const bits = [];
+  if (jars) bits.push(plural(jars, 'jar of honey', 'jars of honey') + (emoji ? ' 🍯' : ''));
+  if (flowers) bits.push(plural(flowers, 'flower') + (emoji ? ' 🌸' : ''));
+  return bits.join(' and ');
+}
+
 function showResults() {
   speech.stop();
   const results = [...session.byWord.values()];
+  const total = results.length;
   const firstTime = results.filter((r) => r.first === 2).length;
-  const pct = firstTime / results.length;
+  const pct = firstTime / total;
+  const name = (cfg.childName || '').trim();
+  const comma = name ? `, ${name}` : '';
   $('results-title').textContent = pct === 1 ? 'Perfect! Buzz-tastic!' : pct >= 0.7 ? 'Bee-utiful work!' : 'Well done for trying!';
-  const { flowers, jars } = session;
-  $('results-sub').textContent = `You collected ${flowers} flower${flowers === 1 ? '' : 's'} 🌸 and ${jars} jar${jars === 1 ? '' : 's'} of honey 🍯`;
+  const prizes = prizesText(session);
+  $('results-sub').textContent = prizes ? `You collected ${prizes}` : '';
   $('results-list').innerHTML = results.filter((r) => r.goes).map((r) => r.first === 2
     ? `<li class="r2">⭐ ${esc(r.w)}</li>`
     : `<li class="r${r.done ? 1 : 0}">🔁 ${esc(r.w)} <small>(${r.goes} goes)</small></li>`).join('');
   const tricky = results.filter((r) => r.goes && r.first < 2);
   $('btn-results-tricky').classList.toggle('hidden', !tricky.length);
   show('results');
-  track('finish', { words: results.length, goes: session.words.length, firstTime, flowers: session.flowers, jars: session.jars });
+  track('finish', { words: total, goes: session.words.length, firstTime, flowers: session.flowers, jars: session.jars, full: session.full });
+  if (pct === 1 && session.full && total > 1) return celebrate(total, name);
   if (pct >= 0.7) { confetti(); chime(); }
-  speech.say($('results-title').textContent.replace('Bee-utiful', 'Beautiful'), $('results-sub').textContent);
+  // Said aloud: no emoji (voices read them out), no "0 flowers", and the name if we know it.
+  const opener = pct === 1 ? `Buzz-tastic${comma}!` : pct >= 0.7 ? `Beautiful work${comma}!` : `Well done for trying${comma}!`;
+  const howMany = pct === 1
+    ? `You got every word right first time.`
+    : `You got ${firstTime} out of ${total} right first time, and you kept going until you'd spelled ${total - firstTime === 1 ? 'the tricky one' : 'the tricky ones'} too.`;
+  const spokenPrizes = prizesText(session, false);
+  speech.say(opener, howMany, spokenPrizes && `That's ${spokenPrizes} for Bumble's hive!`);
 }
+
+// ---------- full marks: Bumble flies round the hive ----------
+function celebrate(total, name) {
+  const lists = [...new Set(session.words.map((w) => w.listId))].map((id) => cfg.lists.find((l) => l.id === id)?.name).filter(Boolean);
+  $('party-sub').textContent = `All ${total} words${lists.length === 1 ? ` from ${lists[0]}` : ''}, and every one right first time. You earned ${prizesText(session)}!`;
+  $('party').classList.remove('hidden');
+  chime();
+  [0, 900, 1800].forEach((ms) => setTimeout(() => confetti(isChristmas() ? ['❄️', '⭐', '🍯', '🎄', '✨'] : undefined), ms));
+  const comma = name ? `, ${name}` : '';
+  speech.say(`Hooray${comma}! You spelled all ${total} words right first time!`,
+    isChristmas() ? `That's the best Christmas present Bumble could wish for!` : `Bumble is doing a happy dance around the hive!`);
+}
+function endParty() { $('party').classList.add('hidden'); }
 
 // ---------- peek ----------
 let peekTimer = null;
@@ -705,15 +738,16 @@ function bindSettings() {
 }
 
 // ---------- wiring ----------
-$('btn-start').addEventListener('click', () => startSession(inScope()));
+$('btn-start').addEventListener('click', () => startSession(inScope(), { full: true }));
 $('btn-learn').addEventListener('click', () => show('learn'));
 $('home-list').addEventListener('change', (e) => { cfg.selectedListIds = [e.target.value]; persist(); renderHome(); });
 $('btn-tricky').addEventListener('click', () => startSession(store.trickyWords(cfg)));
-$('btn-again').addEventListener('click', () => startSession(inScope()));
+$('btn-again').addEventListener('click', () => startSession(inScope(), { full: true }));
 $('btn-results-tricky').addEventListener('click', () => {
   const tricky = new Set([...session.byWord.values()].filter((r) => r.goes && r.first < 2).map((r) => r.w));
   startSession(inScope().filter((w) => tricky.has(w.w)));
 });
+$('btn-party').addEventListener('click', () => { speech.stop(); endParty(); });
 $('btn-hear').addEventListener('click', sayWord);
 $('btn-peek').addEventListener('click', peek);
 $('peek').addEventListener('click', closePeek);

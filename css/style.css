@@ -515,3 +515,49 @@ body.christmas .xmas-hat { display: inline; }
 @media (prefers-reduced-motion: reduce) {
   .bee svg, .bee .wing-l, .bee .wing-r, .progress i.now { animation: none !important; }
 }
+
+/* ---------- full-marks celebration: Bumble flies round the hive ---------- */
+.party {
+  position: fixed; inset: 0; z-index: 15;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #fffaf0, #ffeec2);
+  animation: pop 0.4s ease-out;
+}
+.party.hidden { display: none; }
+.party-card { text-align: center; padding: 20px; max-width: 640px; }
+.party-card h1 { margin: 8px 0 4px; }
+.hive-stage { position: relative; width: 420px; height: 320px; margin: 0 auto; max-width: 100%; }
+.hive { position: absolute; left: 50%; bottom: 0; width: 240px; height: 240px; margin-left: -120px; z-index: 2; }
+.hive-shadow { fill: rgba(59, 42, 20, 0.15); }
+.hive-body { fill: #f5b843; }
+.hive-bands path { fill: none; stroke: #c98a1e; stroke-width: 6; stroke-linecap: round; }
+.hive-outline { fill: none; stroke: var(--brown); stroke-width: 5; }
+.hive-door { fill: var(--brown); }
+.hive-drip { fill: #e0901a; }
+.hive .xmas-only { display: none; }
+body.christmas .hive .xmas-only { display: inline; }
+.hive-snow { fill: #fff; stroke: #d9e6ef; stroke-width: 2; }
+.lights-wire { fill: none; stroke: #2f5d3a; stroke-width: 2.5; }
+.light { stroke: rgba(0, 0, 0, 0.2); stroke-width: 1.5; animation: twinkle 1.2s ease-in-out infinite alternate; }
+.light.l1 { fill: #e53950; }
+.light.l2 { fill: #ffd23f; animation-delay: 0.4s; }
+.light.l3 { fill: #3aa0e8; animation-delay: 0.8s; }
+.holly { fill: #2f8a4a; stroke: #1f5c31; stroke-width: 1.5; }
+.berry { fill: #d32f45; }
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* The orbit is two sideways and up-and-down swings a quarter-turn apart, which makes an ellipse.
+   On the top half Bumble is smaller and goes behind the hive; on the bottom half, in front. */
+.orbit {
+  position: absolute; left: 50%; top: 150px; width: 110px; height: 104px; margin: -52px 0 0 -55px; z-index: 3;
+  animation: orbit-x 1.6s ease-in-out infinite alternate, orbit-z 3.2s linear infinite;
+}
+.orbit-y { width: 100%; height: 100%; animation: orbit-y 1.6s ease-in-out -0.8s infinite alternate; }
+.bee-fly { width: 100%; height: 100%; }
+@keyframes orbit-x { from { transform: translateX(-170px); } to { transform: translateX(170px); } }
+@keyframes orbit-y { from { transform: translateY(-70px) scale(0.7); } to { transform: translateY(70px) scale(1.05); } }
+@keyframes orbit-z { 0%, 49.9% { z-index: 3; } 50%, 100% { z-index: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .orbit, .orbit-y { animation: none; }
+  .orbit { transform: translate(110px, -60px); }
+}
